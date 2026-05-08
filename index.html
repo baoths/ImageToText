@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>imgtxt</title>
+    <meta name="description" content="Extract text from any image. Browser-only." />
+    <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div class="app">
+      <header class="app-header">
+        <div class="brand">
+          <h1 class="brand-title">imgtxt</h1>
+          <p class="brand-tagline">Extract text from any image. Browser-only.</p>
+        </div>
+        <div class="brand-note">Nothing leaves your browser.</div>
+      </header>
+
+      <main class="app-main">
+        <section class="panel panel-left" id="input-panel" aria-label="Image input">
+          <div class="panel-head">
+            <h2>Input</h2>
+            <p>Drop, paste, pick, or load by URL.</p>
+          </div>
+
+          <div class="drop-zone" id="drop-zone" role="button" tabindex="0" aria-label="Drop image here">
+            <div class="drop-zone-title" id="drop-zone-title">Drop image here</div>
+            <div class="drop-zone-sub" id="drop-zone-sub">Release to load</div>
+          </div>
+
+          <div class="input-grid">
+            <div class="input-row">
+              <button class="btn primary" id="pick-button" type="button">Choose file</button>
+              <input id="file-input" type="file" accept="image/*" capture="environment" />
+            </div>
+
+            <div class="input-row url-row">
+              <label for="url-input">Image URL</label>
+              <div class="url-field">
+                <input
+                  id="url-input"
+                  type="url"
+                  placeholder="https://example.com/image.png"
+                  autocomplete="off"
+                />
+                <button class="btn" id="url-button" type="button">Load URL</button>
+              </div>
+            </div>
+
+            <div class="input-row paste-row">
+              <button class="btn" id="paste-button" type="button">Paste image</button>
+              <span class="input-hint">Ctrl+V / Cmd+V</span>
+            </div>
+          </div>
+
+          <div class="input-messages">
+            <div class="input-error" id="input-error" role="alert" aria-live="polite"></div>
+            <div class="input-warning" id="input-warning" aria-live="polite"></div>
+          </div>
+
+          <div class="preview">
+            <div class="preview-meta">
+              <div>
+                <div class="preview-file" id="preview-file">No file loaded</div>
+                <div class="preview-size" id="preview-size"></div>
+              </div>
+              <button class="btn ghost" id="remove-image" type="button">Remove</button>
+            </div>
+
+            <div class="preview-frame" id="preview-frame">
+              <div class="preview-empty" id="preview-empty">No image loaded</div>
+              <div class="preview-images" id="preview-images">
+                <img id="preview-original" alt="Original image preview" />
+                <img id="preview-processed" alt="Processed image preview" />
+                <div class="split-label" id="split-label">before / after</div>
+              </div>
+              <div class="scanline" id="scanline" aria-hidden="true">
+                <span class="scanline-label" id="scanline-label">0%</span>
+              </div>
+            </div>
+          </div>
+
+          <details class="preprocess" id="preprocess-details">
+            <summary>Preprocess</summary>
+            <div class="controls">
+              <label class="control">
+                <input id="grayscale-toggle" type="checkbox" checked />
+                <span>Grayscale</span>
+              </label>
+
+              <label class="control">
+                <input id="invert-toggle" type="checkbox" />
+                <span>Invert</span>
+              </label>
+
+              <label class="control">
+                <input id="deskew-toggle" type="checkbox" />
+                <span>Deskew</span>
+              </label>
+
+              <div class="control range-control">
+                <label for="contrast-range">Contrast</label>
+                <div class="range-row">
+                  <input id="contrast-range" type="range" min="0" max="200" value="110" />
+                  <span id="contrast-value">110%</span>
+                </div>
+              </div>
+
+              <button class="btn ghost" id="enhance-contrast" type="button">Enhance contrast</button>
+            </div>
+          </details>
+        </section>
+
+        <section class="panel panel-right" aria-label="OCR output">
+          <div class="panel-head">
+            <h2>Output</h2>
+            <p>Text is extracted in your browser.</p>
+          </div>
+
+          <div class="ocr-settings">
+            <label class="select-field">
+              <span>Language</span>
+              <select id="language-select">
+                <option value="eng">English</option>
+                <option value="fra">French</option>
+                <option value="deu">German</option>
+                <option value="spa">Spanish</option>
+                <option value="zho">Chinese</option>
+                <option value="jpn">Japanese</option>
+                <option value="kor">Korean</option>
+                <option value="vie">Vietnamese</option>
+                <option value="ara">Arabic</option>
+              </select>
+            </label>
+
+            <label class="toggle">
+              <input id="line-numbers" type="checkbox" />
+              <span>Line numbers</span>
+            </label>
+          </div>
+
+          <div class="action-row">
+            <button class="btn primary" id="run-ocr" type="button">Extract text</button>
+            <button class="btn ghost" id="cancel-ocr" type="button">Cancel</button>
+            <button class="btn" id="copy-text" type="button">Copy text</button>
+            <button class="btn" id="download-text" type="button">Save .txt</button>
+            <button class="btn ghost" id="clear-all" type="button">Clear</button>
+          </div>
+
+          <div class="status-row" aria-live="polite">
+            <div class="status-text" id="status-text">Idle</div>
+            <div class="status-progress" id="status-progress">0%</div>
+            <div class="confidence-badge">
+              <span>Confidence</span>
+              <span id="confidence-value">--</span>
+            </div>
+          </div>
+
+          <div
+            class="output"
+            id="output"
+            role="textbox"
+            aria-multiline="true"
+            aria-label="Extracted text output"
+            aria-live="polite"
+          >
+            <div class="output-placeholder" id="output-placeholder">
+              Extracted text will appear here.
+            </div>
+            <div class="output-text" id="output-text"></div>
+          </div>
+
+          <div class="output-note" id="output-note"></div>
+        </section>
+      </main>
+
+      <div
+        class="live-region"
+        id="live-region"
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+      ></div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
